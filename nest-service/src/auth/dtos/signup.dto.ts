@@ -1,8 +1,10 @@
 import { Transform } from "class-transformer";
-import { IsEmail, IsString, Matches, MaxLength, MinLength } from "class-validator";
+import { IsEmail, IsNotEmpty, IsString, Matches, MaxLength, MinLength } from "class-validator";
 
  export class SignupDto {
+    @Transform(({value}) => typeof value === "string" ? value.trim().toLowerCase() : value)
     @IsEmail()
+    @IsNotEmpty()
     email!: string;
 
     @IsString()
