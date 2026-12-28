@@ -21,12 +21,12 @@ export function setAuthCookies(
     });
     res.cookie(REFRESH_COOKIE, tokens.refreshToken, {
         ...baseOptions,
-        path: '/auth',
+        path: '/',
         maxAge: ttl.refreshSeconds * 1000,
     });
 }
 
 export function clearAuthCookies(res: Response) {
     res.clearCookie(ACCESS_COOKIE, { ...baseOptions, path: '/' });
-    res.clearCookie(REFRESH_COOKIE, { ...baseOptions, path: '/auth' });
+    res.clearCookie(REFRESH_COOKIE, { ...baseOptions, path: '/' });
 }

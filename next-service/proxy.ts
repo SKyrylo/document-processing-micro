@@ -45,7 +45,7 @@ export async function proxy(request: NextRequest) {
     if (!authenticated && !isPublicRoute) {
         const response = NextResponse.redirect(new URL('/auth/login', request.url));
         if (refreshToken) {
-            response.cookies.delete({ name: REFRESH_COOKIE, path: '/auth' });
+            response.cookies.delete({ name: REFRESH_COOKIE, path: '/' });
         }
         return response;
     }
