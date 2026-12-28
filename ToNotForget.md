@@ -4,7 +4,7 @@
     3. make sure to catch and process errors from python process (e.g. ValueError("File extension not found")) in the .proto file
 
 - Nest/Next:
-    1. python errors catched with .proto should be processed
+    1. python errors caught with .proto should be processed
     2. make JWT auth/refresh + UI with next for document uploading
 
 - Python

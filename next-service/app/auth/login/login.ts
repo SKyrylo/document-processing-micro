@@ -1,29 +1,33 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
-import { parseSetCookie } from "set-cookie-parser";
-import { toCookieOptions } from "../cookie-options";
+import type { AuthFormState } from "../types";
+import { applySessionCookies, loginRequest } from "../session";
 
-export default async function login(_prevState: any, formData: FormData) {
-    const res = await fetch(`${process.env.API_URL}/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            email: formData.get('email'),
-            password: formData.get('password'),
-        })
-    });
+export default async function login(_prevState: AuthFormState, formData: FormData): Promise<AuthFormState> {
+    const email = formData.get("email");
+    const password = formData.get("password");
 
-    if (!res.ok) {
-        console.log(`login failed: ${res.status} ${await res.text()}`)
-        return { error: res.status === 401 ? "Invalid credentials" : `Login failed (${res.status})` };
+    if (typeof email !== "string" || typeof password !== "string") {
+        return { error: "Email and password are required", email: typeof email === "string" ? email : "" };
     }
 
-    const jar = await cookies();
-    for (const c of parseSetCookie(res.headers.getSetCookie())) {
-        jar.set(c.name, c.value, toCookieOptions(c));
+    try {
+        const res = await loginRequest(email, password);
+
+        if (!res.ok) {
+            console.log(`login failed: ${res.status}`);
+            if (res.status === 401) return { error: "Invalid credentials", email };
+            if (res.status === 429) return { error: "Too many attempts. Try again later.", email };
+            return { error: `Login failed (${res.status})`, email };
+        }
+
+        await applySessionCookies(res);
+    } catch (error) {
+        console.error(`login failed: ${error}`);
+        return { error: "Something went wrong. Please try again.", email };
     }
 
+    // redirect() works by throwing, so it must stay outside the try/catch
     redirect("/");
 }
