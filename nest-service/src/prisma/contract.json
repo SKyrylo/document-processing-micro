@@ -24,6 +24,33 @@
   "domain": {
     "namespaces": {
       "public": {
+        "enum": {
+          "DocumentStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "pending_upload",
+                "value": "pending_upload"
+              },
+              {
+                "name": "uploaded",
+                "value": "uploaded"
+              },
+              {
+                "name": "processing",
+                "value": "processing"
+              },
+              {
+                "name": "done",
+                "value": "done"
+              },
+              {
+                "name": "failed",
+                "value": "failed"
+              }
+            ]
+          }
+        },
         "models": {
           "Account": {
             "fields": {
@@ -105,10 +132,24 @@
           },
           "Document": {
             "fields": {
+              "contentType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "error": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -126,11 +167,31 @@
                   "kind": "scalar"
                 }
               },
-              "type": {
-                "nullable": true,
+              "s3Key": {
+                "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
+                }
+              },
+              "sizeBytes": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "DocumentStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
                 }
               },
               "updatedAt": {
@@ -168,8 +229,14 @@
             },
             "storage": {
               "fields": {
+                "contentType": {
+                  "column": "contentType"
+                },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "error": {
+                  "column": "error"
                 },
                 "id": {
                   "column": "id"
@@ -177,8 +244,14 @@
                 "name": {
                   "column": "name"
                 },
-                "type": {
-                  "column": "type"
+                "s3Key": {
+                  "column": "s3Key"
+                },
+                "sizeBytes": {
+                  "column": "sizeBytes"
+                },
+                "status": {
+                  "column": "status"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -468,7 +541,19 @@
               ]
             },
             "Document": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('pending_upload', 'uploaded', 'processing', 'done', 'failed')",
+                  "name": "Document_status_check_2229ff56",
+                  "prefix": "Document_status_check"
+                }
+              ],
               "columns": {
+                "contentType": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-string@1",
                   "dataType": "pg/timestamptz",
@@ -477,6 +562,11 @@
                     "kind": "function"
                   },
                   "nullable": false
+                },
+                "error": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "id": {
                   "codecId": "pg/int4@1",
@@ -492,10 +582,30 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
-                "type": {
+                "s3Key": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": true
+                  "nullable": false
+                },
+                "sizeBytes": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "pending_upload"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "DocumentStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-string@1",
@@ -513,6 +623,7 @@
                   "index": {
                     "name": "Document_userId_idx_a489d58a"
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "userId"
@@ -532,6 +643,15 @@
               "indexes": [
                 {
                   "columns": [
+                    "userId",
+                    "createdAt"
+                  ],
+                  "name": "Document_userId_createdAt_idx_f726f04a",
+                  "prefix": "Document_userId_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "userId"
                   ],
                   "name": "Document_userId_idx_a489d58a",
@@ -544,7 +664,13 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "s3Key"
+                  ]
+                }
+              ]
             },
             "RefreshToken": {
               "columns": {
@@ -678,13 +804,25 @@
                 }
               ]
             }
+          },
+          "valueSet": {
+            "DocumentStatus": {
+              "kind": "valueSet",
+              "values": [
+                "pending_upload",
+                "uploaded",
+                "processing",
+                "done",
+                "failed"
+              ]
+            }
           }
         },
         "id": "public",
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "9b2b9d2b30683d39d040d171a826570da4fdc961df9909982cb5cedf2c82003f"
+    "storageHash": "ba55cc5bd9589757b057ffd192437c476928c6f3ea051f79e439c4105cf1e635"
   },
   "execution": {
     "executionHash": "29d23a7a94b8611df29e0a0e230a703e63f49d4b9fe723141866a92c636eb14e",

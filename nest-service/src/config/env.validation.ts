@@ -37,6 +37,22 @@ class EnvironmentVariables {
 
     @IsIn(['test', 'production'])
     NODE_ENV!: 'test' | 'production';
+
+    @IsString()
+    @IsNotEmpty()
+    AWS_REGION!: string;
+
+    @IsString()
+    @IsNotEmpty()
+    AWS_S3_BUCKET!: string;
+
+    @IsString()
+    @IsNotEmpty()
+    AWS_ACCESS_KEY_ID!: string;
+
+    @IsString()
+    @IsNotEmpty()
+    AWS_SECRET_ACCESS_KEY!: string;
 }
 
 export function validateEnv(config: Record<string, unknown>) {

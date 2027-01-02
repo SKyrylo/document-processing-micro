@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'9b2b9d2b30683d39d040d171a826570da4fdc961df9909982cb5cedf2c82003f'>;
+  StorageHashBase<'ba55cc5bd9589757b057ffd192437c476928c6f3ea051f79e439c4105cf1e635'>;
 export type ExecutionHash =
   ExecutionHashBase<'29d23a7a94b8611df29e0a0e230a703e63f49d4b9fe723141866a92c636eb14e'>;
 export type ProfileHash =
@@ -242,10 +242,14 @@ export type FieldOutputTypes = {
       readonly userId: CodecTypes['pg/int4@1']['output'];
     };
     readonly Document: {
+      readonly contentType: CodecTypes['pg/text@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly error: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/int4@1']['output'];
       readonly name: CodecTypes['pg/text@1']['output'];
-      readonly type: CodecTypes['pg/text@1']['output'] | null;
+      readonly s3Key: CodecTypes['pg/text@1']['output'];
+      readonly sizeBytes: CodecTypes['pg/int4@1']['output'];
+      readonly status: 'pending_upload' | 'uploaded' | 'processing' | 'done' | 'failed';
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly userId: CodecTypes['pg/int4@1']['output'];
     };
@@ -275,10 +279,14 @@ export type FieldInputTypes = {
       readonly userId: CodecTypes['pg/int4@1']['input'];
     };
     readonly Document: {
+      readonly contentType: CodecTypes['pg/text@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly error: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly name: CodecTypes['pg/text@1']['input'];
-      readonly type: CodecTypes['pg/text@1']['input'] | null;
+      readonly s3Key: CodecTypes['pg/text@1']['input'];
+      readonly sizeBytes: CodecTypes['pg/int4@1']['input'];
+      readonly status: 'pending_upload' | 'uploaded' | 'processing' | 'done' | 'failed';
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly userId: CodecTypes['pg/int4@1']['input'];
     };
@@ -308,10 +316,14 @@ export type StorageColumnTypes = {
       readonly userId: CodecTypes['pg/int4@1']['output'];
     };
     readonly Document: {
+      readonly contentType: CodecTypes['pg/text@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly error: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/int4@1']['output'];
       readonly name: CodecTypes['pg/text@1']['output'];
-      readonly type: CodecTypes['pg/text@1']['output'] | null;
+      readonly s3Key: CodecTypes['pg/text@1']['output'];
+      readonly sizeBytes: CodecTypes['pg/int4@1']['output'];
+      readonly status: 'pending_upload' | 'uploaded' | 'processing' | 'done' | 'failed';
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly userId: CodecTypes['pg/int4@1']['output'];
     };
@@ -341,10 +353,14 @@ export type StorageColumnInputTypes = {
       readonly userId: CodecTypes['pg/int4@1']['input'];
     };
     readonly Document: {
+      readonly contentType: CodecTypes['pg/text@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly error: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly name: CodecTypes['pg/text@1']['input'];
-      readonly type: CodecTypes['pg/text@1']['input'] | null;
+      readonly s3Key: CodecTypes['pg/text@1']['input'];
+      readonly sizeBytes: CodecTypes['pg/int4@1']['input'];
+      readonly status: 'pending_upload' | 'uploaded' | 'processing' | 'done' | 'failed';
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly userId: CodecTypes['pg/int4@1']['input'];
     };
@@ -376,10 +392,14 @@ export namespace Models {
     readonly [RelationKeys]?: 'user';
   };
   export type public_Document = {
+    contentType: CodecTypes['pg/text@1']['output'];
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    error: CodecTypes['pg/text@1']['output'] | null;
     id: CodecTypes['pg/int4@1']['output'];
     name: CodecTypes['pg/text@1']['output'];
-    type: CodecTypes['pg/text@1']['output'] | null;
+    s3Key: CodecTypes['pg/text@1']['output'];
+    sizeBytes: CodecTypes['pg/int4@1']['output'];
+    status: 'pending_upload' | 'uploaded' | 'processing' | 'done' | 'failed';
     updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     userId: CodecTypes['pg/int4@1']['output'];
     user: public_User;
@@ -499,11 +519,23 @@ type ContractBase = Omit<
             };
             readonly Document: {
               columns: {
+                readonly contentType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-string@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly error: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly id: {
@@ -522,10 +554,26 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly type: {
+                readonly s3Key: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sizeBytes: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'pending_upload'>;
+                  };
                   readonly many: false;
                 };
                 readonly updatedAt: {
@@ -542,8 +590,14 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['s3Key'] }];
               indexes: readonly [
+                {
+                  readonly name: 'Document_userId_createdAt_idx_f726f04a';
+                  readonly prefix: 'Document_userId_createdAt_idx';
+                  readonly columns: readonly ['userId', 'createdAt'];
+                  readonly unique: false;
+                },
                 {
                   readonly name: 'Document_userId_idx_a489d58a';
                   readonly prefix: 'Document_userId_idx';
@@ -673,6 +727,18 @@ type ContractBase = Omit<
               foreignKeys: readonly [];
             };
           };
+          readonly valueSet: {
+            readonly DocumentStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'pending_upload',
+                'uploaded',
+                'processing',
+                'done',
+                'failed',
+              ];
+            };
+          };
         };
       };
     };
@@ -746,12 +812,20 @@ type ContractBase = Omit<
           };
           readonly Document: {
             readonly fields: {
+              readonly contentType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/timestamptz-string@1';
                 };
+              };
+              readonly error: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly id: {
                 readonly nullable: false;
@@ -761,8 +835,16 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly type: {
-                readonly nullable: true;
+              readonly s3Key: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sizeBytes: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly updatedAt: {
@@ -792,10 +874,14 @@ type ContractBase = Omit<
               readonly table: 'Document';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly contentType: { readonly column: 'contentType' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly error: { readonly column: 'error' };
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
-                readonly type: { readonly column: 'type' };
+                readonly s3Key: { readonly column: 's3Key' };
+                readonly sizeBytes: { readonly column: 'sizeBytes' };
+                readonly status: { readonly column: 'status' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly userId: { readonly column: 'userId' };
               };
@@ -929,6 +1015,27 @@ type ContractBase = Omit<
               };
             };
           };
+        };
+        readonly enum: {
+          readonly DocumentStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'pending_upload'; readonly value: 'pending_upload' },
+              { readonly name: 'uploaded'; readonly value: 'uploaded' },
+              { readonly name: 'processing'; readonly value: 'processing' },
+              { readonly name: 'done'; readonly value: 'done' },
+              { readonly name: 'failed'; readonly value: 'failed' },
+            ];
+          };
+        };
+        readonly enumMemberTypes?: {
+          readonly DocumentStatus: readonly [
+            { readonly name: 'pending_upload'; readonly value: 'pending_upload' },
+            { readonly name: 'uploaded'; readonly value: 'uploaded' },
+            { readonly name: 'processing'; readonly value: 'processing' },
+            { readonly name: 'done'; readonly value: 'done' },
+            { readonly name: 'failed'; readonly value: 'failed' },
+          ];
         };
       };
     };
