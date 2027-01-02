@@ -9,7 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "next": "16.4.2",
+    "next": "16.5.3",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-social-login-buttons": "^4.1.1",
@@ -23,7 +23,7 @@
     "@types/set-cookie-parser": "^2.4.10",
     "daisyui": "^5.7.50",
     "eslint": "^9",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "16.5.3",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
