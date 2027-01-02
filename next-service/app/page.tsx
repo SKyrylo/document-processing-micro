@@ -1,4 +1,13 @@
+import { Suspense } from "react";
 import logout from "./auth/logout";
+import { HistoryList } from "./documents/history-list";
+import { listDocuments } from "./documents/list";
+import { UploadForm } from "./documents/upload-form";
+
+async function DocumentsSection() {
+  const documents = await listDocuments();
+  return <HistoryList documents={documents} />;
+}
 
 export default function Home() {
   return (
@@ -11,6 +20,12 @@ export default function Home() {
           </button>
         </form>
       </header>
+
+      <UploadForm />
+
+      <Suspense fallback={<p>Loading documents...</p>}>
+        <DocumentsSection />
+      </Suspense>
     </main>
   );
 }
