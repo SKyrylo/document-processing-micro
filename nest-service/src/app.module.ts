@@ -12,7 +12,9 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import googleConfig from './config/google.config.js';
+import awsConfig from './config/aws.config.js';
 import { HealthController } from './health/health.controller.js';
+import { DocumentsModule } from './documents/documents.module.js';
 
 @Module({
   imports: [
@@ -20,7 +22,7 @@ import { HealthController } from './health/health.controller.js';
       isGlobal: true,
       cache: true,
       validate: validateEnv,
-      load: [jwtConfig, databaseConfig, googleConfig]
+      load: [jwtConfig, databaseConfig, googleConfig, awsConfig],
     }),
     JwtModule.registerAsync({
       global: true,
@@ -35,6 +37,7 @@ import { HealthController } from './health/health.controller.js';
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 60 }]),
     AuthModule,
     DbModule,
+    DocumentsModule,
   ],
   controllers: [AppController, HealthController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
